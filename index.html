@@ -1,0 +1,533 @@
+<!-- Tables de multiplication — appli de révision pour enfants -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Tables de multiplication</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+
+<!-- PWA : installable sur l'écran d'accueil, plein écran -->
+<meta name="theme-color" content="#1E1B4B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Les Tables">
+<script>
+/* Génère l'icône de l'appli + le manifeste à la volée — aucun fichier externe requis */
+(function(){
+  function makeIcon(size){
+    const c=document.createElement('canvas'); c.width=c.height=size;
+    const x=c.getContext('2d'), s=size;
+    const g=x.createLinearGradient(0,0,0,s);
+    g.addColorStop(0,'#3B2F8F'); g.addColorStop(1,'#1E1B4B');
+    x.fillStyle=g; x.fillRect(0,0,s,s);
+    // le « × »
+    x.strokeStyle='#FFFFFF'; x.lineCap='round'; x.lineWidth=s*0.13;
+    const m=s*0.34, n=s*0.66;
+    x.beginPath(); x.moveTo(m,m); x.lineTo(n,n); x.moveTo(n,m); x.lineTo(m,n); x.stroke();
+    // étincelles
+    function sparkle(cx,cy,r,col){
+      x.fillStyle=col; x.beginPath();
+      for(let i=0;i<4;i++){
+        const a=i*Math.PI/2;
+        x.lineTo(cx+Math.cos(a)*r, cy+Math.sin(a)*r);
+        x.lineTo(cx+Math.cos(a+Math.PI/4)*r*0.36, cy+Math.sin(a+Math.PI/4)*r*0.36);
+      }
+      x.closePath(); x.fill();
+    }
+    sparkle(s*0.77, s*0.24, s*0.08, '#FBBF24');
+    sparkle(s*0.24, s*0.76, s*0.055, '#FF7A59');
+    return c.toDataURL('image/png');
+  }
+  try{
+    const i512=makeIcon(512), i192=makeIcon(192);
+    const apple=document.createElement('link'); apple.rel='apple-touch-icon'; apple.href=i512; document.head.appendChild(apple);
+    const fav=document.createElement('link'); fav.rel='icon'; fav.href=i192; document.head.appendChild(fav);
+    const manifest={
+      name:'Tables de multiplication', short_name:'Les Tables',
+      start_url:'.', scope:'.', display:'standalone', orientation:'portrait',
+      background_color:'#1E1B4B', theme_color:'#1E1B4B',
+      icons:[
+        {src:i192,sizes:'192x192',type:'image/png',purpose:'any maskable'},
+        {src:i512,sizes:'512x512',type:'image/png',purpose:'any maskable'}
+      ]
+    };
+    const man=document.createElement('link'); man.rel='manifest';
+    man.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest));
+    document.head.appendChild(man);
+  }catch(e){}
+})();
+</script>
+
+<style>
+  :root{
+    --bg1:#1E1B4B; --bg2:#312E81; --bg3:#4338CA;
+    --panel:#FAF9FF; --ink:#2D2A55; --ink-soft:#6B679A;
+    --coral:#FF7A59; --coral-d:#F2603C;
+    --mint:#22C55E; --mint-d:#16A34A;
+    --rose:#F43F5E;
+    --gold:#FBBF24;
+    --paper:#FFFFFF;
+    --shadow:0 18px 40px -12px rgba(20,10,60,.45);
+    --r:26px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:'Nunito',system-ui,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(120% 120% at 50% -10%, var(--bg3) 0%, var(--bg2) 38%, var(--bg1) 100%) fixed;
+    min-height:100%;
+    display:flex;align-items:center;justify-content:center;
+    padding:18px;
+    overflow-x:hidden;
+  }
+  /* drifting stars for the "quest" feel */
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .stars i{position:absolute;background:#fff;border-radius:50%;opacity:.5;animation:tw 3.5s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.85;transform:scale(1)}}
+
+  .app{position:relative;z-index:1;width:100%;max-width:440px}
+  .card{
+    background:var(--panel);border-radius:var(--r);box-shadow:var(--shadow);
+    padding:26px 22px 24px;
+  }
+  h1{font-family:'Fredoka',sans-serif;font-weight:700;font-size:1.7rem;line-height:1.05;margin:0;color:var(--ink)}
+  .sub{color:var(--ink-soft);font-weight:700;margin:6px 0 0;font-size:.96rem}
+  .screen{display:none;animation:in .28s ease both}
+  .screen.on{display:block}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ----- start screen ----- */
+  .label{font-weight:800;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);margin:22px 0 10px}
+  .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  .chip{
+    position:relative;
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:1.15rem;
+    border:2px dashed #CBC6EC;border-radius:16px;padding:14px 0;cursor:pointer;
+    background:#F4F2FE;color:#A6A0CE;
+    transition:transform .08s, background .15s, color .15s, border-color .15s, box-shadow .15s;
+  }
+  .chip:active{transform:scale(.94)}
+  /* selected = filled, lifted, with a check badge */
+  .chip.sel{
+    background:linear-gradient(180deg,var(--mint),var(--mint-d));
+    color:#fff;border:2px solid var(--mint-d);
+    box-shadow:0 8px 16px -6px var(--mint-d);
+  }
+  .chip.sel::after{
+    content:'✓';position:absolute;top:5px;right:7px;font-size:.85rem;font-weight:700;
+    width:18px;height:18px;line-height:18px;text-align:center;
+    background:rgba(255,255,255,.28);border-radius:50%;
+  }
+  .chip.all{grid-column:1 / -1}
+  .chip.all.sel{background:linear-gradient(180deg,var(--coral),var(--coral-d));color:#fff;border-color:var(--coral-d);box-shadow:0 8px 16px -6px var(--coral)}
+  .chip.all.sel::after{content:'✓'}
+  .selcount{font-size:.78rem;font-weight:800;color:var(--ink-soft);margin:8px 2px 0}
+
+  .btn{
+    width:100%;font-family:'Fredoka',sans-serif;font-weight:600;font-size:1.3rem;
+    border:none;border-radius:18px;padding:17px;cursor:pointer;color:#fff;
+    background:linear-gradient(180deg,var(--coral),var(--coral-d));
+    box-shadow:0 10px 22px -8px var(--coral-d);transition:transform .08s, filter .15s;
+  }
+  .btn:active{transform:translateY(2px) scale(.99)}
+  .btn.ghost{background:#ECEAFB;color:var(--ink);box-shadow:none;font-size:1.05rem;padding:14px}
+  .btn.mint{background:linear-gradient(180deg,var(--mint),var(--mint-d));box-shadow:0 10px 22px -8px var(--mint-d)}
+  .row{display:flex;gap:10px;margin-top:12px}
+
+  .mini{display:flex;gap:10px;margin-top:18px}
+  .stat{flex:1;background:#F2F0FE;border-radius:16px;padding:12px;text-align:center}
+  .stat b{font-family:'Fredoka',sans-serif;font-size:1.4rem;display:block;color:var(--bg3)}
+  .stat span{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-soft)}
+
+  /* ----- session screen ----- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;color:var(--ink-soft);font-weight:800;font-size:.9rem}
+  .bar{height:9px;border-radius:99px;background:#ECEAFB;margin:12px 0 6px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--coral),var(--gold));transition:width .3s ease}
+  .scorepill{background:#FFF4DF;color:#A9700A;border-radius:99px;padding:3px 12px;font-weight:800}
+
+  .qbox{position:relative;margin:18px 0 6px;border-radius:22px;background:linear-gradient(180deg,#fff,#F4F2FF);
+        border:2px solid #ECEAFB;min-height:150px;display:flex;align-items:center;justify-content:center;padding:14px}
+  .eq{font-family:'Fredoka',sans-serif;font-weight:700;font-size:2.9rem;color:var(--ink);letter-spacing:.01em;text-align:center}
+  .eq .ans{color:var(--coral-d);min-width:.6em;display:inline-block}
+  .eq .caret{display:inline-block;width:3px;height:1.05em;background:var(--coral);vertical-align:-.16em;margin-left:2px;animation:blink 1s steps(1) infinite;border-radius:2px}
+  @keyframes blink{50%{opacity:0}}
+
+  /* feedback overlay inside qbox */
+  .fb{position:absolute;inset:0;border-radius:20px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font-family:'Fredoka',sans-serif}
+  .fb.on{display:flex;animation:pop .25s ease}
+  @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+  .fb.ok{background:linear-gradient(180deg,var(--mint),var(--mint-d))}
+  .fb.no{background:linear-gradient(180deg,var(--rose),#E11D48)}
+  .fb .big{font-size:2rem;font-weight:700}
+  .fb .eqf{font-size:1.5rem;font-weight:600;opacity:.95}
+  .fb .ico{font-size:2.6rem;line-height:1}
+
+  /* keypad */
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .key{
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:1.7rem;border:none;border-radius:16px;
+    padding:16px 0;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2DEF7;transition:transform .05s, box-shadow .05s;
+  }
+  .key:active{transform:translateY(3px);box-shadow:0 1px 0 #E2DEF7}
+  .key.act{background:#FFE9D9;color:var(--coral-d);box-shadow:0 4px 0 #F6C7AE}
+  .key.go{background:linear-gradient(180deg,var(--mint),var(--mint-d));color:#fff;box-shadow:0 4px 0 var(--mint-d)}
+  .key.go:active{box-shadow:0 1px 0 var(--mint-d)}
+
+  /* ----- end screen ----- */
+  .trophy{text-align:center;font-size:3.4rem;margin:6px 0 2px}
+  .bigscore{font-family:'Fredoka',sans-serif;font-weight:700;font-size:3.4rem;text-align:center;color:var(--bg3);line-height:1}
+  .bigscore small{font-size:1.4rem;color:var(--ink-soft)}
+  .stars-row{text-align:center;font-size:1.8rem;letter-spacing:.15em;margin:6px 0 2px;color:var(--gold)}
+  .msg{text-align:center;color:var(--ink-soft);font-weight:800;margin:4px 0 16px}
+
+  /* ----- progress ----- */
+  .hist{list-style:none;margin:14px 0 0;padding:0;max-height:46vh;overflow:auto}
+  .hist li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #EFEDFB}
+  .hist .when{flex:1;min-width:0}
+  .hist .when b{font-weight:800;font-size:.95rem;display:block}
+  .hist .when span{font-size:.78rem;color:var(--ink-soft);font-weight:700}
+  .hist .sc{font-family:'Fredoka',sans-serif;font-weight:700;font-size:1.15rem}
+  .hist .sc.good{color:var(--mint-d)} .hist .sc.mid{color:var(--coral-d)} .hist .sc.low{color:var(--rose)}
+  .empty{text-align:center;color:var(--ink-soft);font-weight:700;padding:26px 0}
+  .topnote{font-size:.78rem;color:var(--ink-soft);font-weight:700;text-align:center;margin-top:14px}
+  .mute{position:absolute;top:18px;right:18px;background:#ECEAFB;border:none;border-radius:12px;width:40px;height:40px;font-size:1.1rem;cursor:pointer}
+</style>
+
+<div class="stars" id="stars"></div>
+
+<div class="app">
+  <div class="card">
+    <button class="mute" id="mute" title="Son">🔊</button>
+
+    <!-- START -->
+    <section class="screen on" id="s-start">
+      <h1>Les Tables de Multiplication</h1>
+      <p class="sub">Choisis tes tables, puis 20 calculs t'attendent ✨</p>
+
+      <div class="label">Tables à réviser</div>
+      <div class="chips" id="chips"></div>
+      <div class="selcount" id="selcount"></div>
+
+      <div class="mini" id="hero-stats"></div>
+
+      <div style="margin-top:18px">
+        <button class="btn" id="start">Commencer la partie</button>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="see-progress">📈 Mes progrès</button>
+      </div>
+    </section>
+
+    <!-- SESSION -->
+    <section class="screen" id="s-play">
+      <div class="topbar">
+        <span id="counter">Question 1 / 20</span>
+        <span class="scorepill" id="livescore">⭐ 0</span>
+      </div>
+      <div class="bar"><i id="progress"></i></div>
+
+      <div class="qbox">
+        <div class="eq" id="eq"></div>
+        <div class="fb" id="fb"></div>
+      </div>
+
+      <div class="pad" id="pad"></div>
+    </section>
+
+    <!-- END -->
+    <section class="screen" id="s-end">
+      <div class="trophy" id="trophy">🎉</div>
+      <div class="bigscore"><span id="finalscore">0</span><small> / 20</small></div>
+      <div class="stars-row" id="finalstars"></div>
+      <div class="msg" id="endmsg"></div>
+      <div class="mini">
+        <div class="stat"><b id="endpct">0%</b><span>Réussite</span></div>
+        <div class="stat"><b id="endtime">0:00</b><span>Durée</span></div>
+      </div>
+      <div style="margin-top:18px">
+        <button class="btn mint" id="again">Rejouer</button>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="end-progress">📈 Mes progrès</button>
+        <button class="btn ghost" id="end-home">🏠 Accueil</button>
+      </div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section class="screen" id="s-progress">
+      <h1>Mes progrès</h1>
+      <div class="mini" id="prog-stats"></div>
+      <ul class="hist" id="hist"></ul>
+      <div class="row">
+        <button class="btn ghost" id="prog-back">← Retour</button>
+        <button class="btn ghost" id="prog-clear">🗑️ Effacer</button>
+      </div>
+      <div class="topnote">Les scores sont enregistrés sur cet appareil.</div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- service worker : fonctionne hors-ligne après le 1er chargement ---------- */
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
+  }
+
+  const TOTAL = 20;
+  const $ = s => document.querySelector(s);
+  const screens = { start:$('#s-start'), play:$('#s-play'), end:$('#s-end'), progress:$('#s-progress') };
+  function show(name){ Object.values(screens).forEach(s=>s.classList.remove('on')); screens[name].classList.add('on'); }
+
+  /* ---------- stars background ---------- */
+  (function(){
+    const box=$('#stars'); let html='';
+    for(let i=0;i<28;i++){
+      const s=(Math.random()*2.2+1).toFixed(1);
+      html+=`<i style="left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*100).toFixed(1)}%;width:${s}px;height:${s}px;animation-delay:${(Math.random()*3.5).toFixed(2)}s"></i>`;
+    }
+    box.innerHTML=html;
+  })();
+
+  /* ---------- persistence ----------
+     Priority: Claude artifact storage (works in the Claude preview)
+     -> localStorage (works on any real website once deployed)
+     -> in-memory (last-resort, lost on reload) */
+  const KEY='mathquest:sessions';
+  let memCache=[];
+  async function loadSessions(){
+    // 1. Claude artifact storage (only exists inside Claude)
+    try{
+      if(window.storage && window.storage.get){
+        const r=await window.storage.get(KEY,false);
+        if(r && r.value){ memCache=JSON.parse(r.value); return memCache; }
+      }
+    }catch(e){}
+    // 2. localStorage (deployed website)
+    try{
+      const raw=localStorage.getItem(KEY);
+      if(raw){ memCache=JSON.parse(raw); return memCache; }
+    }catch(e){}
+    return memCache;
+  }
+  async function saveSessions(list){
+    memCache=list;
+    let stored=false;
+    try{
+      if(window.storage && window.storage.set){
+        await window.storage.set(KEY, JSON.stringify(list), false); stored=true;
+      }
+    }catch(e){}
+    try{ localStorage.setItem(KEY, JSON.stringify(list)); stored=true; }catch(e){}
+    return stored;
+  }
+
+  /* ---------- sound (optional, never blocks) ---------- */
+  let muted=false, actx=null;
+  function beep(freq,dur,type){
+    if(muted) return;
+    try{
+      actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+      const o=actx.createOscillator(), g=actx.createGain();
+      o.type=type||'sine'; o.frequency.value=freq;
+      o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(.0001,actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.18,actx.currentTime+.01);
+      g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+dur);
+      o.start(); o.stop(actx.currentTime+dur);
+    }catch(e){}
+  }
+  const okSound = ()=>{ beep(660,.12,'triangle'); setTimeout(()=>beep(990,.16,'triangle'),90); };
+  const noSound = ()=>{ beep(180,.22,'sawtooth'); };
+  $('#mute').onclick=()=>{ muted=!muted; $('#mute').textContent=muted?'🔇':'🔊'; };
+
+  /* ---------- table selection ---------- */
+  const chipsBox=$('#chips');
+  const TABLES=[2,3,4,5,6,7,8,9];
+  let selected=new Set([2,3,4,5]); // sensible default
+  function renderChips(){
+    let html=`<button class="chip all${selected.size===TABLES.length?' sel':''}" data-all="1">Toutes</button>`;
+    TABLES.forEach(t=>{ html+=`<button class="chip${selected.has(t)?' sel':''}" data-t="${t}">×${t}</button>`; });
+    chipsBox.innerHTML=html;
+    const list=[...selected].sort((a,b)=>a-b);
+    $('#selcount').textContent = selected.size===TABLES.length
+      ? 'Toutes les tables sélectionnées'
+      : `${selected.size} table${selected.size>1?'s':''} : ${list.map(t=>'×'+t).join('  ')}`;
+    chipsBox.querySelectorAll('.chip').forEach(c=>{
+      c.onclick=()=>{
+        if(c.dataset.all){
+          if(selected.size===TABLES.length) selected=new Set([2,3,4,5]);
+          else selected=new Set(TABLES);
+        }else{
+          const t=+c.dataset.t;
+          selected.has(t)?selected.delete(t):selected.add(t);
+          if(selected.size===0) selected.add(t); // never empty
+        }
+        renderChips();
+      };
+    });
+  }
+  renderChips();
+
+  /* ---------- game state ---------- */
+  let questions=[], idx=0, correct=0, current="", locked=false, startTime=0;
+
+  function buildQuestions(){
+    const tabs=[...selected];
+    const qs=[];
+    for(let i=0;i<TOTAL;i++){
+      const a=tabs[Math.floor(Math.random()*tabs.length)];
+      const b=1+Math.floor(Math.random()*10);
+      qs.push({a,b,r:a*b});
+    }
+    return qs;
+  }
+
+  function startGame(){
+    questions=buildQuestions(); idx=0; correct=0; current=""; locked=false;
+    startTime=Date.now();
+    show('play');
+    renderQuestion();
+  }
+
+  function renderQuestion(){
+    const q=questions[idx]; current="";
+    $('#counter').textContent=`Question ${idx+1} / ${TOTAL}`;
+    $('#livescore').textContent=`⭐ ${correct}`;
+    $('#progress').style.width=`${(idx/TOTAL)*100}%`;
+    drawEq(q,"");
+    $('#fb').className='fb';
+  }
+  function drawEq(q,typed){
+    $('#eq').innerHTML=`${q.a} × ${q.b} = <span class="ans">${typed}</span><span class="caret"></span>`;
+  }
+
+  /* keypad */
+  const pad=$('#pad');
+  const keys=['1','2','3','4','5','6','7','8','9','del','0','go'];
+  pad.innerHTML=keys.map(k=>{
+    if(k==='del') return `<button class="key act" data-k="del">⌫</button>`;
+    if(k==='go')  return `<button class="key go" data-k="go">OK</button>`;
+    return `<button class="key" data-k="${k}">${k}</button>`;
+  }).join('');
+  pad.querySelectorAll('.key').forEach(b=> b.onclick=()=>press(b.dataset.k));
+
+  function press(k){
+    if(locked) return;
+    if(k==='del'){ current=current.slice(0,-1); }
+    else if(k==='go'){ submit(); return; }
+    else if(current.length<4){ current+=k; }
+    drawEq(questions[idx],current);
+  }
+  // physical keyboard for desktop
+  document.addEventListener('keydown',e=>{
+    if(!screens.play.classList.contains('on')||locked) return;
+    if(e.key>='0'&&e.key<='9') press(e.key);
+    else if(e.key==='Backspace'){ e.preventDefault(); press('del'); }
+    else if(e.key==='Enter') press('go');
+  });
+
+  function submit(){
+    if(locked||current==="") return;
+    locked=true;
+    const q=questions[idx];
+    const good = (+current)===q.r;
+    if(good) correct++;
+    const fb=$('#fb');
+    fb.className='fb on '+(good?'ok':'no');
+    fb.innerHTML = good
+      ? `<div class="ico">✅</div><div class="big">Bravo&nbsp;!</div>`
+      : `<div class="ico">❌</div><div class="eqf">${q.a} × ${q.b} = ${q.r}</div>`;
+    good?okSound():noSound();
+    $('#livescore').textContent=`⭐ ${correct}`;
+    $('#progress').style.width=`${((idx+1)/TOTAL)*100}%`;
+    setTimeout(()=>{
+      locked=false;
+      idx++;
+      if(idx>=TOTAL) endGame();
+      else renderQuestion();
+    }, good?850:1700);
+  }
+
+  /* ---------- end ---------- */
+  function fmtTime(sec){ const m=Math.floor(sec/60), s=sec%60; return `${m}:${String(s).padStart(2,'0')}`; }
+  function starStr(score){ const n=Math.round((score/TOTAL)*5); return '★'.repeat(n)+'☆'.repeat(5-n); }
+
+  async function endGame(){
+    const durationSec=Math.round((Date.now()-startTime)/1000);
+    const pct=Math.round((correct/TOTAL)*100);
+    $('#finalscore').textContent=correct;
+    $('#finalstars').textContent=starStr(correct);
+    $('#endpct').textContent=pct+'%';
+    $('#endtime').textContent=fmtTime(durationSec);
+    let msg='Continue à t’entraîner, tu progresses !', tro='💪';
+    if(pct===100){ msg='Parfait ! Sans aucune faute !'; tro='🏆'; }
+    else if(pct>=80){ msg='Super travail, presque parfait !'; tro='🎉'; }
+    else if(pct>=50){ msg='Bien joué, tu y es presque !'; tro='🌟'; }
+    $('#endmsg').textContent=msg; $('#trophy').textContent=tro;
+
+    const list=await loadSessions();
+    list.push({ ts:Date.now(), score:correct, total:TOTAL, durationSec, tables:[...selected].sort((a,b)=>a-b) });
+    await saveSessions(list);
+
+    show('end');
+  }
+
+  /* ---------- progress ---------- */
+  function fmtDate(ts){
+    const d=new Date(ts);
+    return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  }
+  async function renderProgress(){
+    const list=(await loadSessions()).slice().sort((a,b)=>b.ts-a.ts);
+    const ps=$('#prog-stats'), hist=$('#hist');
+    if(list.length===0){
+      ps.innerHTML=''; hist.innerHTML='<div class="empty">Pas encore de partie.<br>Joue une partie pour suivre tes progrès !</div>';
+      return;
+    }
+    const best=Math.max(...list.map(s=>s.score));
+    const avg=Math.round(list.reduce((a,s)=>a+s.score,0)/list.length*10)/10;
+    const fastest=Math.min(...list.filter(s=>s.score>=TOTAL*0.8).map(s=>s.durationSec).concat(Infinity));
+    ps.innerHTML=`
+      <div class="stat"><b>${best}/20</b><span>Meilleur</span></div>
+      <div class="stat"><b>${avg}</b><span>Moyenne</span></div>
+      <div class="stat"><b>${list.length}</b><span>Parties</span></div>`;
+    hist.innerHTML=list.slice(0,40).map(s=>{
+      const cls=s.score>=16?'good':s.score>=10?'mid':'low';
+      return `<li>
+        <div class="when"><b>${s.score}/20 · ${fmtTime(s.durationSec)}</b>
+        <span>${fmtDate(s.ts)} · tables ${s.tables.map(t=>'×'+t).join(' ')}</span></div>
+        <div class="sc ${cls}">${starStr(s.score).slice(0,5)}</div>
+      </li>`;
+    }).join('');
+  }
+
+  async function renderHeroStats(){
+    const list=await loadSessions();
+    const hs=$('#hero-stats');
+    if(list.length===0){ hs.innerHTML=''; return; }
+    const best=Math.max(...list.map(s=>s.score));
+    hs.innerHTML=`
+      <div class="stat"><b>${best}/20</b><span>Record</span></div>
+      <div class="stat"><b>${list.length}</b><span>Parties jouées</span></div>`;
+  }
+
+  /* ---------- wiring ---------- */
+  $('#start').onclick=startGame;
+  $('#again').onclick=startGame;
+  $('#see-progress').onclick=async()=>{ await renderProgress(); show('progress'); };
+  $('#end-progress').onclick=async()=>{ await renderProgress(); show('progress'); };
+  $('#end-home').onclick=async()=>{ await renderHeroStats(); renderChips(); show('start'); };
+  $('#prog-back').onclick=async()=>{ await renderHeroStats(); show('start'); };
+  $('#prog-clear').onclick=async()=>{
+    if(confirm('Effacer tout l’historique des scores ?')){ await saveSessions([]); await renderProgress(); }
+  };
+
+  /* init */
+  (async()=>{ await loadSessions(); await renderHeroStats(); })();
+})();
+</script>
