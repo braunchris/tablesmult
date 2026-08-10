@@ -1,7 +1,7 @@
 <!-- Tables de multiplication — appli de révision pour enfants -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<title>Tables de multiplication</title>
+<title>Mes Calculs — révise en t'amusant</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Les Tables">
+<meta name="apple-mobile-web-app-title" content="Mes Calculs">
 <script>
 /* Génère l'icône de l'appli + le manifeste à la volée — aucun fichier externe requis */
 (function(){
@@ -44,7 +44,7 @@
     const apple=document.createElement('link'); apple.rel='apple-touch-icon'; apple.href=i512; document.head.appendChild(apple);
     const fav=document.createElement('link'); fav.rel='icon'; fav.href=i192; document.head.appendChild(fav);
     const manifest={
-      name:'Tables de multiplication', short_name:'Les Tables',
+      name:'Mes Calculs', short_name:'Calculs',
       start_url:'.', scope:'.', display:'standalone', orientation:'portrait',
       background_color:'#1E1B4B', theme_color:'#1E1B4B',
       icons:[
@@ -125,6 +125,38 @@
   .chip.all.sel::after{content:'✓'}
   .selcount{font-size:.78rem;font-weight:800;color:var(--ink-soft);margin:8px 2px 0}
 
+  /* ----- operation selector ----- */
+  .ops{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  .op{
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    border:2px dashed #CBC6EC;border-radius:16px;padding:11px 0 8px;cursor:pointer;
+    background:#F4F2FE;color:#A6A0CE;
+    transition:transform .08s,background .15s,color .15s,border-color .15s,box-shadow .15s;
+  }
+  .op:active{transform:scale(.94)}
+  .op-sym{font-family:'Fredoka',sans-serif;font-weight:700;font-size:1.5rem;line-height:1}
+  .op-name{font-size:.6rem;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+  .op.op-wide{grid-column:1 / -1;flex-direction:row;justify-content:center;gap:9px;padding:12px 0}
+  .op.op-wide .op-sym{font-size:1.3rem}
+  .op.op-wide .op-name{font-size:.82rem}
+  .op.sel{color:#fff;border-style:solid}
+  .op-coral.sel{background:linear-gradient(180deg,var(--coral),var(--coral-d));border-color:var(--coral-d);box-shadow:0 8px 16px -6px var(--coral)}
+  .op-mint.sel{background:linear-gradient(180deg,var(--mint),var(--mint-d));border-color:var(--mint-d);box-shadow:0 8px 16px -6px var(--mint-d)}
+  .op-blue.sel{background:linear-gradient(180deg,#3B82F6,#2563EB);border-color:#2563EB;box-shadow:0 8px 16px -6px #3B82F6}
+  .op-violet.sel{background:linear-gradient(180deg,#8B5CF6,#7C3AED);border-color:#7C3AED;box-shadow:0 8px 16px -6px #8B5CF6}
+  .op-gold.sel{background:linear-gradient(180deg,#FBBF24,#F59E0B);border-color:#F59E0B;box-shadow:0 8px 16px -6px #FBBF24;color:#5B3D00}
+
+  /* ----- level selector ----- */
+  .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .lvl{
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:1rem;
+    border:2px dashed #CBC6EC;border-radius:16px;padding:15px 4px;cursor:pointer;
+    background:#F4F2FE;color:#A6A0CE;
+    transition:transform .08s,background .15s,color .15s,border-color .15s,box-shadow .15s;
+  }
+  .lvl:active{transform:scale(.94)}
+  .lvl.sel{background:linear-gradient(180deg,var(--bg3),#3730A3);color:#fff;border:2px solid #3730A3;box-shadow:0 8px 16px -6px var(--bg3)}
+
   .btn{
     width:100%;font-family:'Fredoka',sans-serif;font-weight:600;font-size:1.3rem;
     border:none;border-radius:18px;padding:17px;cursor:pointer;color:#fff;
@@ -149,7 +181,7 @@
 
   .qbox{position:relative;margin:18px 0 6px;border-radius:22px;background:linear-gradient(180deg,#fff,#F4F2FF);
         border:2px solid #ECEAFB;min-height:150px;display:flex;align-items:center;justify-content:center;padding:14px}
-  .eq{font-family:'Fredoka',sans-serif;font-weight:700;font-size:2.9rem;color:var(--ink);letter-spacing:.01em;text-align:center}
+  .eq{font-family:'Fredoka',sans-serif;font-weight:700;font-size:2.5rem;color:var(--ink);letter-spacing:.01em;text-align:center}
   .eq .ans{color:var(--coral-d);min-width:.6em;display:inline-block}
   .eq .caret{display:inline-block;width:3px;height:1.05em;background:var(--coral);vertical-align:-.16em;margin-left:2px;animation:blink 1s steps(1) infinite;border-radius:2px}
   @keyframes blink{50%{opacity:0}}
@@ -203,12 +235,13 @@
 
     <!-- START -->
     <section class="screen on" id="s-start">
-      <h1>Les Tables de Multiplication</h1>
-      <p class="sub">Choisis tes tables, puis 20 calculs t'attendent ✨</p>
+      <h1>Mes Calculs</h1>
+      <p class="sub" id="start-sub">Choisis ton entraînement, puis 20 calculs t'attendent ✨</p>
 
-      <div class="label">Tables à réviser</div>
-      <div class="chips" id="chips"></div>
-      <div class="selcount" id="selcount"></div>
+      <div class="label">Type de calcul</div>
+      <div class="ops" id="ops"></div>
+
+      <div id="config"></div>
 
       <div class="mini" id="hero-stats"></div>
 
@@ -345,44 +378,113 @@
   const noSound = ()=>{ beep(180,.22,'sawtooth'); };
   $('#mute').onclick=()=>{ muted=!muted; $('#mute').textContent=muted?'🔇':'🔊'; };
 
-  /* ---------- table selection ---------- */
-  const chipsBox=$('#chips');
+  /* ---------- helpers ---------- */
+  const rnd = (min,max)=> min+Math.floor(Math.random()*(max-min+1));
+  const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+
+  /* ---------- operations & levels ---------- */
+  const OPS=[
+    {id:'mult', sym:'×',  name:'Multiplication', col:'coral'},
+    {id:'add',  sym:'+',  name:'Addition',       col:'mint'},
+    {id:'sub',  sym:'−',  name:'Soustraction',   col:'blue'},
+    {id:'div',  sym:'÷',  name:'Division',        col:'violet'},
+    {id:'mix',  sym:'🎲', name:'Mélange',         col:'gold', wide:true}
+  ];
+  const LEVELS=[
+    {cap:10,  tables:[2,3,4,5],             addLabel:'Jusqu’à 10',  mixLabel:'Facile'},
+    {cap:20,  tables:[2,3,4,5,6,7,8,9],     addLabel:'Jusqu’à 20',  mixLabel:'Moyen'},
+    {cap:100, tables:[2,3,4,5,6,7,8,9],     addLabel:'Jusqu’à 100', mixLabel:'Difficile'}
+  ];
   const TABLES=[2,3,4,5,6,7,8,9];
-  let selected=new Set([2,3,4,5]); // sensible default
+
+  let mode='mult';                 // mult | add | sub | div | mix
+  let level=1;                     // 0=facile 1=moyen 2=difficile
+  let selected=new Set([2,3,4,5]); // tables (mult & div)
+
+  /* operation buttons */
+  function renderOps(){
+    $('#ops').innerHTML = OPS.map(o=>
+      `<button class="op op-${o.col}${o.wide?' op-wide':''}${mode===o.id?' sel':''}" data-op="${o.id}">
+         <span class="op-sym">${o.sym}</span><span class="op-name">${o.name}</span>
+       </button>`).join('');
+    $('#ops').querySelectorAll('.op').forEach(b=> b.onclick=()=>{
+      mode=b.dataset.op; renderOps(); renderConfig(); updateSub();
+    });
+  }
+
+  /* config area adapts to the chosen operation */
+  function renderConfig(){
+    const c=$('#config');
+    if(mode==='mult'||mode==='div'){
+      c.innerHTML=`<div class="label">${mode==='div'?'Tables à réviser (les diviseurs)':'Tables à réviser'}</div>
+        <div class="chips" id="chips"></div>
+        <div class="selcount" id="selcount"></div>`;
+      renderChips();
+    }else{
+      c.innerHTML=`<div class="label">Niveau</div><div class="levels" id="levels"></div>`;
+      renderLevels();
+    }
+  }
+
   function renderChips(){
+    const box=$('#chips'); if(!box) return;
+    const sym = mode==='div' ? '÷' : '×';
     let html=`<button class="chip all${selected.size===TABLES.length?' sel':''}" data-all="1">Toutes</button>`;
-    TABLES.forEach(t=>{ html+=`<button class="chip${selected.has(t)?' sel':''}" data-t="${t}">×${t}</button>`; });
-    chipsBox.innerHTML=html;
+    TABLES.forEach(t=>{ html+=`<button class="chip${selected.has(t)?' sel':''}" data-t="${t}">${sym}${t}</button>`; });
+    box.innerHTML=html;
     const list=[...selected].sort((a,b)=>a-b);
-    $('#selcount').textContent = selected.size===TABLES.length
+    const sc=$('#selcount');
+    if(sc) sc.textContent = selected.size===TABLES.length
       ? 'Toutes les tables sélectionnées'
-      : `${selected.size} table${selected.size>1?'s':''} : ${list.map(t=>'×'+t).join('  ')}`;
-    chipsBox.querySelectorAll('.chip').forEach(c=>{
-      c.onclick=()=>{
-        if(c.dataset.all){
-          if(selected.size===TABLES.length) selected=new Set([2,3,4,5]);
-          else selected=new Set(TABLES);
+      : `${selected.size} table${selected.size>1?'s':''} : ${list.map(t=>sym+t).join('  ')}`;
+    box.querySelectorAll('.chip').forEach(ch=>{
+      ch.onclick=()=>{
+        if(ch.dataset.all){
+          selected = (selected.size===TABLES.length) ? new Set([2,3,4,5]) : new Set(TABLES);
         }else{
-          const t=+c.dataset.t;
+          const t=+ch.dataset.t;
           selected.has(t)?selected.delete(t):selected.add(t);
-          if(selected.size===0) selected.add(t); // never empty
+          if(selected.size===0) selected.add(t);
         }
         renderChips();
       };
     });
   }
-  renderChips();
+
+  function renderLevels(){
+    const box=$('#levels'); if(!box) return;
+    box.innerHTML = LEVELS.map((L,i)=>
+      `<button class="lvl${level===i?' sel':''}" data-l="${i}">${mode==='mix'?L.mixLabel:L.addLabel}</button>`).join('');
+    box.querySelectorAll('.lvl').forEach(b=> b.onclick=()=>{ level=+b.dataset.l; renderLevels(); });
+  }
+
+  function updateSub(){
+    const names={mult:'multiplications',add:'additions',sub:'soustractions',div:'divisions',mix:'calculs mélangés'};
+    $('#start-sub').textContent = `20 ${names[mode]} t'attendent ✨`;
+  }
 
   /* ---------- game state ---------- */
   let questions=[], idx=0, correct=0, current="", locked=false, startTime=0;
 
+  // one question for a given operation, using current tables/level
+  function genQ(op){
+    const tables = (mode==='mix') ? LEVELS[level].tables : [...selected];
+    const cap = LEVELS[level].cap;
+    if(op==='mult'){ const a=pick(tables), b=rnd(1,10);  return {text:`${a} × ${b}`, r:a*b}; }
+    if(op==='div'){  const d=pick(tables), q=rnd(1,10);  return {text:`${d*q} ÷ ${d}`, r:q}; }   // toujours un résultat entier
+    if(op==='add'){  const a=rnd(1,cap-1), b=rnd(1,cap-a); return {text:`${a} + ${b}`, r:a+b}; }
+    /* sub */        const a=rnd(2,cap),   b=rnd(1,a-1);   return {text:`${a} − ${b}`, r:a-b};    // jamais de résultat négatif
+  }
+
+  // Mélange : tirage pondéré — la division sort moins souvent (~10 %),
+  // car c'est l'opération la plus difficile. Ajuste les répétitions pour changer le dosage.
+  const MIX_POOL = ['mult','mult','mult','add','add','add','sub','sub','sub','div'];
+
   function buildQuestions(){
-    const tabs=[...selected];
     const qs=[];
     for(let i=0;i<TOTAL;i++){
-      const a=tabs[Math.floor(Math.random()*tabs.length)];
-      const b=1+Math.floor(Math.random()*10);
-      qs.push({a,b,r:a*b});
+      const op = (mode==='mix') ? pick(MIX_POOL) : mode;
+      qs.push(genQ(op));
     }
     return qs;
   }
@@ -403,7 +505,7 @@
     $('#fb').className='fb';
   }
   function drawEq(q,typed){
-    $('#eq').innerHTML=`${q.a} × ${q.b} = <span class="ans">${typed}</span><span class="caret"></span>`;
+    $('#eq').innerHTML=`${q.text} = <span class="ans">${typed}</span><span class="caret"></span>`;
   }
 
   /* keypad */
@@ -441,7 +543,7 @@
     fb.className='fb on '+(good?'ok':'no');
     fb.innerHTML = good
       ? `<div class="ico">✅</div><div class="big">Bravo&nbsp;!</div>`
-      : `<div class="ico">❌</div><div class="eqf">${q.a} × ${q.b} = ${q.r}</div>`;
+      : `<div class="ico">❌</div><div class="eqf">${q.text} = ${q.r}</div>`;
     good?okSound():noSound();
     $('#livescore').textContent=`⭐ ${correct}`;
     $('#progress').style.width=`${((idx+1)/TOTAL)*100}%`;
@@ -471,13 +573,29 @@
     $('#endmsg').textContent=msg; $('#trophy').textContent=tro;
 
     const list=await loadSessions();
-    list.push({ ts:Date.now(), score:correct, total:TOTAL, durationSec, tables:[...selected].sort((a,b)=>a-b) });
+    list.push({ ts:Date.now(), score:correct, total:TOTAL, durationSec, mode, label:sessionLabel() });
     await saveSessions(list);
 
     show('end');
   }
 
   /* ---------- progress ---------- */
+  const OPICON={mult:'×',add:'+',sub:'−',div:'÷',mix:'🎲'};
+
+  // readable label for the session just played
+  function sessionLabel(){
+    if(mode==='mult') return [...selected].sort((a,b)=>a-b).map(t=>'×'+t).join(' ');
+    if(mode==='div')  return [...selected].sort((a,b)=>a-b).map(t=>'÷'+t).join(' ');
+    if(mode==='add'||mode==='sub') return 'jusqu’à '+LEVELS[level].cap;
+    return LEVELS[level].mixLabel; // mix
+  }
+  // label for a stored session (handles older entries saved before operations existed)
+  function histLabel(s){
+    const m=s.mode||'mult';
+    const lab=s.label || (s.tables ? s.tables.map(t=>'×'+t).join(' ') : '');
+    return `${OPICON[m]||'×'} ${lab}`;
+  }
+
   function fmtDate(ts){
     const d=new Date(ts);
     return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
@@ -500,7 +618,7 @@
       const cls=s.score>=16?'good':s.score>=10?'mid':'low';
       return `<li>
         <div class="when"><b>${s.score}/20 · ${fmtTime(s.durationSec)}</b>
-        <span>${fmtDate(s.ts)} · tables ${s.tables.map(t=>'×'+t).join(' ')}</span></div>
+        <span>${fmtDate(s.ts)} · ${histLabel(s)}</span></div>
         <div class="sc ${cls}">${starStr(s.score).slice(0,5)}</div>
       </li>`;
     }).join('');
@@ -521,13 +639,14 @@
   $('#again').onclick=startGame;
   $('#see-progress').onclick=async()=>{ await renderProgress(); show('progress'); };
   $('#end-progress').onclick=async()=>{ await renderProgress(); show('progress'); };
-  $('#end-home').onclick=async()=>{ await renderHeroStats(); renderChips(); show('start'); };
+  $('#end-home').onclick=async()=>{ await renderHeroStats(); show('start'); };
   $('#prog-back').onclick=async()=>{ await renderHeroStats(); show('start'); };
   $('#prog-clear').onclick=async()=>{
     if(confirm('Effacer tout l’historique des scores ?')){ await saveSessions([]); await renderProgress(); }
   };
 
   /* init */
+  renderOps(); renderConfig(); updateSub();
   (async()=>{ await loadSessions(); await renderHeroStats(); })();
 })();
 </script>

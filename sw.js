@@ -1,7 +1,7 @@
 /* Service worker — Tables de multiplication
    Stratégie : 1er chargement en ligne -> tout est mis en cache -> fonctionne ensuite hors-ligne.
    Pour forcer une mise à jour de l'appli, incrémente le numéro de version ci-dessous. */
-const CACHE = 'tables-mult-v1';
+const CACHE = 'tables-mult-v3';
 const SHELL = ['./', './index.html'];
 
 self.addEventListener('install', e => {
